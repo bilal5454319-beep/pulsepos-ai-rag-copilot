@@ -1,0 +1,16 @@
+PULSESPOS CASHIER STANDARD OPERATING PROCEDURE (SOP)
+
+1. Shift Start & Login
+- Always log in with your own Cashier account credentials and select the Cashier role.
+- Check that your opening cash float in the drawer matches the assigned shift amount.
+- Verify that the POS register and product catalog are loading properly before taking customer orders.
+
+2. Billing & Checkout Rules
+- Search products by name, SKU, or category and verify available stock before adding items to the cart.
+- Confirm customer name (or keep Walk-in Customer) and select the exact payment method (Cash, Card, or Bank Transfer).
+- Double-check subtotal, 5% tax, and final total amount before clicking checkout.
+
+3. Cash Handling & End-of-Shift
+- Count physical cash and tally card/bank slips at the end of the shift.
+- Any cash shortage or overage above PKR 500 must be reported immediately to the Shift Admin.
+- Log out from the POS session when leaving the terminal or ending your shift.

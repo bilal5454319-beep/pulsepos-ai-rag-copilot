@@ -1,0 +1,14 @@
+PULSESPOS HARDWARE & TROUBLESHOOTING MANUAL
+
+1. Barcode Scanner (e.g., POS-101)
+- If a wireless or USB barcode scanner does not scan, check cable/receiver connection and battery level.
+- Ensure the barcode label is clean, flat, and not smudged or torn.
+- If scanning fails repeatedly, search the product manually by SKU or name in PulsePOS.
+
+2. Thermal Receipt & Label Printers (e.g., POS-102, POS-104)
+- If receipts print blank or faint, check whether thermal paper roll is loaded upside down or running low.
+- Clear any paper jam gently without pulling forcefully on the print head.
+
+3. Mechanical Cash Drawer & Cables (e.g., POS-103, POS-105, POS-106)
+- Keep cash drawer keys in a safe place assigned by the Admin.
+- Check HDMI/USB/power cables if a display, mouse, or peripheral disconnects during billing.
