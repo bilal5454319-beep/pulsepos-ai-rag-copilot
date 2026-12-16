@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulsePOS — Market Role-Based POS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth Gate Screen (Shown when not logged in) -->
+  <div id="authGate" class="auth-gate">
+    <div class="auth-card">
+      <div class="brand-row">
+        <h1>PulsePOS</h1>
+        <span class="badge">SQL Server · Port 8001</span>
+      </div>
+      <p class="subtitle">Sign in as <strong>Admin</strong> (full control) or <strong>Cashier</strong> (POS register &amp; own sales).</p>
+
+      <div class="auth-switch">
+        <button type="button" id="gateLoginBtn" class="switch-btn active">Login</button>
+        <button type="button" id="gateSignupBtn" class="switch-btn">Signup</button>
+      </div>
+
+      <div id="gateBanner" class="banner hidden"></div>
+
+      <form id="gateForm">
+        <div id="gateSignupFields" class="hidden">
+          <div class="field">
+            <label for="gateName">Full Name</label>
+            <input id="gateName" type="text" placeholder="e.g. Bilal Ahmed" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="gateRole" id="gateRoleLabel">Login As (Role)</label>
+          <select id="gateRole">
+            <option value="cashier">Cashier (POS Register &amp; Own History)</option>
+            <option value="admin">Admin (Full Inventory, All History &amp; Staff)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="gateEmail">Email</label>
+          <input id="gateEmail" type="email" placeholder="user@pos.local" required />
+        </div>
+
+        <div class="field">
+          <label for="gatePassword">Password</label>
+          <input id="gatePassword" type="password" placeholder="••••••" required />
+        </div>
+
+        <button type="submit" id="gateSubmitBtn" class="btn-primary full">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main POS Workspace (Shown after login) -->
+  <div id="posWorkspace" class="app-shell hidden">
+    <header class="topbar">
+      <div>
+        <h1>PulsePOS <span class="badge">SQL Server · Port 8001</span></h1>
+        <p id="roleHint" class="subtitle"></p>
+      </div>
+      <div class="auth-box">
+        <span id="userBadge" class="user-chip"></span>
+        <button type="button" id="logoutBtn" class="btn-danger-outline">Logout</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <section class="kpis">
+      <div class="kpi-card">
+        <span>Products</span>
+        <strong id="kpiProducts">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Total Stock</span>
+        <strong id="kpiStock">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span id="kpiSalesLabel">Sales</span>
+        <strong id="kpiSalesCount">0</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Revenue (PKR)</span>
+        <strong id="kpiRevenue">0.00</strong>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="registerTab">POS Register &amp; Stock</button>
+      <button type="button" class="tab-btn" data-tab="historyTab">Sales History</button>
+      <button type="button" class="tab-btn admin-only" data-tab="staffTab">Staff Accounts</button>
+    </nav>
+
+    <!-- TAB 1: POS REGISTER + INVENTORY -->
+    <main id="registerTab" class="tab-panel active">
+      <div class="main-grid">
+        <div class="left-stack">
+          <!-- Admin Only: Product Add / Edit -->
+          <section id="adminProductCard" class="card admin-only">
+            <h2 id="prodFormTitle">Add Product (Admin)</h2>
+            <form id="productForm">
+              <input type="hidden" id="editingProductId" />
+              <div class="row-2">
+                <div class="field">
+                  <label for="sku">SKU (Auto if blank)</label>
+                  <input id="sku" type="text" placeholder="Auto (e.g. POS-107)" />
+                </div>
+                <div class="field">
+                  <label for="category">Category</label>
+                  <input id="category" type="text" value="General" required />
+                </div>
+              </div>
+              <div class="field">
+                <label for="prodName">Product Name</label>
+                <input id="prodName" type="text" placeholder="Thermal Label Printer" required />
+              </div>
+              <div class="row-2">
+                <div class="field">
+                  <label for="price">Price (PKR)</label>
+                  <input id="price" type="number" min="0" step="0.01" value="1500" required />
+                </div>
+                <div class="field">
+                  <label for="stock">Stock</label>
+                  <input id="stock" type="number" min="0" value="10" required />
+                </div>
+              </div>
+              <div class="actions">
+                <button type="submit" id="prodSubmitBtn" class="btn-primary">Save Product</button>
+                <button type="button" id="cancelProdBtn" class="btn-secondary hidden">Cancel</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Cart & Checkout (Admin + Cashier) -->
+          <section class="card">
+            <h2>POS Cart &amp; Checkout</h2>
+            <div class="row-2">
+              <div class="field">
+                <label for="customerName">Customer</label>
+                <input id="customerName" type="text" value="Walk-in Customer" />
+              </div>
+              <div class="field">
+                <label for="paymentMethod">Payment</label>
+                <select id="paymentMethod">
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card</option>
+                  <option value="Wallet">Wallet</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="cartItems" class="cart-list">
+              <p class="muted">Cart is empty. Click "+ Cart" on a product.</p>
+            </div>
+
+            <div class="totals">
+              <div><span>Subtotal</span><strong id="cartSubtotal">0.00</strong></div>
+              <div><span>Tax (5%)</span><strong id="cartTax">0.00</strong></div>
+              <div class="grand"><span>Total</span><strong id="cartTotal">0.00</strong></div>
+            </div>
+
+            <div class="actions">
+              <button type="button" id="checkoutBtn" class="btn-primary">Complete Sale</button>
+              <button type="button" id="clearCartBtn" class="btn-secondary">Clear</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Products Catalog -->
+        <section class="card">
+          <div class="card-head">
+            <h2>Available Products</h2>
+            <div class="filters">
+              <input id="searchInput" type="search" placeholder="Search SKU or name..." />
+              <select id="categoryFilter">
+                <option value="all">All Categories</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SKU</th>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="productsBody">
+                <tr><td colspan="6">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- TAB 2: SALES HISTORY -->
+    <section id="historyTab" class="tab-panel">
+      <div class="card">
+        <h2 id="historyTitle">Sales History</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Cashier</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Method</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th class="admin-only">Admin Controls</th>
+              </tr>
+            </thead>
+            <tbody id="salesBody">
+              <tr><td colspan="8">Loading history...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAFF ACCOUNTS (ADMIN ONLY) -->
+    <section id="staffTab" class="tab-panel admin-only">
+      <div class="card">
+        <h2>Registered Staff Accounts (Admin)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="5">Loading staff...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Store Copilot Floating Button & Drawer -->
+    <button type="button" id="copilotToggleBtn" class="copilot-fab" title="Open AI Copilot">
+      AI Copilot
+    </button>
+
+    <aside id="copilotDrawer" class="copilot-drawer hidden" aria-label="AI Store Copilot">
+      <div class="copilot-head">
+        <div>
+          <h3>Store AI Copilot</h3>
+          <span class="muted">SQL Live Data · Mongo Memory</span>
+        </div>
+        <button type="button" id="copilotCloseBtn" class="btn-secondary btn-xs">✕</button>
+      </div>
+
+      <div class="copilot-quick-prompts">
+        <button type="button" class="quick-chip" data-prompt="Low stock items batao (threshold 10)">Low Stock</button>
+        <button type="button" class="quick-chip" data-prompt="Last 7 days ki sales summary do">7d Sales</button>
+        <select id="copilotProductSelect" class="copilot-product-select" aria-label="Select product for AI check">
+          <option value="">Select Product...</option>
+        </select>
+      </div>
+
+      <div id="copilotMessages" class="copilot-messages">
+        <div class="chat-msg bot">
+          Salam! Main aap ka Store Copilot hoon. Stock, products, ya sales summary ke baray mein poochein.
+        </div>
+      </div>
+
+      <form id="copilotForm" class="copilot-form">
+        <input
+          id="copilotInput"
+          type="text"
+          placeholder="e.g. Low stock items batao ya last 7 days sales..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" id="copilotSendBtn" class="btn-primary">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
